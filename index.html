@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com https://*.workers.dev; img-src 'self' data:; base-uri 'none'; form-action 'self'">
 <title>Social Stats</title>
 <meta name="theme-color" content="#111318">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,8 +23,15 @@
       <label>Channel handle or ID<input id="channel" placeholder="@yourchannel" autocapitalize="off" autocorrect="off"></label>
       <label>API key<input id="apiKey" type="password" autocomplete="off"></label>
       <p><small>Your key stays in this browser and is sent only to Google. See the README to get one.</small></p>
-      <button class="primary">Save</button>
     </section>
+    <section>
+      <h2>Instagram and TikTok</h2>
+      <label>Your server address<input id="server" type="url" placeholder="https://name.you.workers.dev" autocapitalize="off" autocorrect="off"></label>
+      <label>Server password<input id="password" type="password" autocomplete="off"></label>
+      <p><small>Optional. Set up the server first: see server/README.md in the repository.</small></p>
+      <button id="connectTikTok" type="button">Connect TikTok</button>
+    </section>
+    <button class="primary">Save</button>
   </form>
   <section id="importBox" hidden>
     <h2>Import stats</h2>

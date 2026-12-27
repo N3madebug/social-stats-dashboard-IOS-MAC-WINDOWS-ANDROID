@@ -47,6 +47,12 @@ function actionButton({ id, name }, parent) {
   const button = el('button', id === 'youtube' ? 'Refresh' : 'Enter numbers', parent);
   button.className = 'primary';
   button.onclick = () => id === 'youtube' ? refreshYouTube() : openEntry(id, name);
+  if (id !== 'youtube' && config.server && config.password) {
+    const sync = el('button', 'Sync', parent);
+    sync.className = 'primary';
+    sync.onclick = syncServer;
+    button.className = '';
+  }
 }
 
 function homeView(view) {
@@ -115,6 +121,8 @@ function show(next) {
   if (tab === 'settings') {
     $('channel').value = config.channel || '';
     $('apiKey').value = config.apiKey || '';
+    $('server').value = config.server || '';
+    $('password').value = config.password || '';
   }
   $('status').textContent = '';
   render();
@@ -157,36 +165,83 @@ async function refreshYouTube() {
 
 $('settings').onsubmit = (event) => {
   event.preventDefault();
-  config = { channel: $('channel').value.trim(), apiKey: $('apiKey').value.trim() };
-  save('config', config);
-  if (!config.channel || !config.apiKey) { $('status').textContent = 'Saved.'; return; }
-  show('youtube');
-  refreshYouTube();
+  readSettings();
+  $('status').textContent = 'Saved.';
+  if (config.channel && config.apiKey) { show('youtube'); refreshYouTube(); }
+  else if (config.server && config.password) { show('home'); syncServer(); }
 };
 
 // Import code: {"tiktok":{"followers":2,"videos":[["title",views,likes,comments]]}}
 const count = (n) => Number.isFinite(n) && n >= 0 ? n : 0;
+function applyStats(input) {
+  const found = PLATFORMS.filter((p) => Array.isArray(input?.[p.id]?.videos));
+  const next = { ...data };
+  for (const { id } of found) {
+    const source = input[id];
+    const videos = source.videos.map(([title, views, likes, comments]) =>
+      ({ title: String(title), views: count(views), likes: count(likes), comments: count(comments) }));
+    const sum = (key) => videos.reduce((total, v) => total + v[key], 0);
+    next[id] = { videos, views: sum('views'), likes: sum('likes'), comments: sum('comments'), followers: count(source.followers), updated: Date.now() };
+    if (source.title) next[id].title = String(source.title);
+  }
+  data = next;
+  save('stats', data);
+  return found.length;
+}
+
 $('importBtn').onclick = () => {
   try {
-    const input = JSON.parse($('importText').value.trim());
-    const found = PLATFORMS.filter((p) => Array.isArray(input?.[p.id]?.videos));
-    if (!found.length) throw new Error();
-    const next = { ...data };
-    for (const { id } of found) {
-      const source = input[id];
-      const videos = source.videos.map(([title, views, likes, comments]) =>
-        ({ title: String(title), views: count(views), likes: count(likes), comments: count(comments) }));
-      const sum = (key) => videos.reduce((total, v) => total + v[key], 0);
-      next[id] = { videos, views: sum('views'), likes: sum('likes'), comments: sum('comments'), followers: count(source.followers), updated: Date.now() };
-      if (source.title) next[id].title = String(source.title);
-    }
-    data = next;
-    save('stats', data);
+    if (!applyStats(JSON.parse($('importText').value.trim()))) throw new Error();
     $('importText').value = '';
     show('home');
     $('status').textContent = 'Imported.';
   } catch {
     $('status').textContent = 'That code did not work. Copy the whole block and try again.';
+  }
+};
+
+// Only ever send the password to an https workers.dev address.
+function serverUrl(path) {
+  const url = new URL(config.server);
+  if (url.protocol !== 'https:' || !url.hostname.endsWith('.workers.dev')) throw new Error('Use your https://….workers.dev address');
+  return url.origin + path;
+}
+
+async function askServer(path) {
+  const res = await fetch(serverUrl(path), { headers: { Authorization: `Bearer ${config.password}` } });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+  return body;
+}
+
+async function syncServer() {
+  $('status').textContent = 'Syncing…';
+  try {
+    const body = await askServer('/stats');
+    applyStats(body);
+    render();
+    const problems = Object.entries(body.errors || {}).map(([name, message]) => `${name}: ${message}`);
+    $('status').textContent = problems.join(' · ') || 'Synced.';
+  } catch (error) {
+    $('status').textContent = `Server: ${error.message}`;
+  }
+}
+
+function readSettings() {
+  config = {
+    channel: $('channel').value.trim(), apiKey: $('apiKey').value.trim(),
+    server: $('server').value.trim(), password: $('password').value,
+  };
+  save('config', config);
+}
+
+$('connectTikTok').onclick = async () => {
+  readSettings();
+  if (!config.server || !config.password) { $('status').textContent = 'Enter your server address and password first.'; return; }
+  try {
+    location.assign((await askServer('/tiktok/start')).url);
+  } catch (error) {
+    $('status').textContent = `Server: ${error.message}`;
   }
 };
 

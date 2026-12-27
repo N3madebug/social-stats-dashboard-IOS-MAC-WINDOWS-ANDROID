@@ -12,6 +12,8 @@ Views, likes and comments for YouTube, TikTok and Instagram in one installable w
 | TikTok | Typed in or imported by you |
 | Instagram | Typed in or imported by you |
 
+For automatic Instagram and TikTok numbers, see [server/README.md](server/README.md).
+
 ## Publish it (GitHub Pages)
 In the repo: **Settings → Pages → Deploy from a branch → `main` / `(root)` → Save**.
 
