@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">
 <title>Social Stats</title>
 <meta name="theme-color" content="#111318">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,19 +14,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>Social Stats</h1><button id="settingsBtn">Settings</button></header>
-<main id="cards"></main>
-<p id="status" role="status"></p>
-
-<dialog id="settings">
-  <form method="dialog">
-    <h2>YouTube</h2>
-    <label>Channel handle or ID<input id="channel" placeholder="@yourchannel" autocapitalize="off" autocorrect="off"></label>
-    <label>API key<input id="apiKey" type="password" autocomplete="off"></label>
-    <small>Your key stays in this browser and is sent only to Google. See the README to get one.</small>
-    <menu><button value="cancel">Cancel</button><button value="save" class="primary">Save</button></menu>
+<header><h1 id="heading">Home</h1></header>
+<main>
+  <div id="view"></div>
+  <form id="settings" hidden>
+    <section>
+      <h2>YouTube</h2>
+      <label>Channel handle or ID<input id="channel" placeholder="@yourchannel" autocapitalize="off" autocorrect="off"></label>
+      <label>API key<input id="apiKey" type="password" autocomplete="off"></label>
+      <p><small>Your key stays in this browser and is sent only to Google. See the README to get one.</small></p>
+      <button class="primary">Save</button>
+    </section>
   </form>
-</dialog>
+</main>
+<p id="status" role="status"></p>
+<nav id="tabs"></nav>
 
 <dialog id="entry">
   <form method="dialog">

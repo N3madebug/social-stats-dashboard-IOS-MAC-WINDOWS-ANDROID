@@ -17,29 +17,106 @@ const el = (tag, text, parent) => {
 };
 const fmt = (n) => n == null ? '–' : new Intl.NumberFormat(undefined, { notation: 'compact' }).format(n);
 
+const METRICS = ['views', 'likes', 'comments'];
+const TABS = [
+  { id: 'home', name: 'Home', icon: '🏠' },
+  { id: 'youtube', name: 'YouTube', icon: '▶️' },
+  { id: 'tiktok', name: 'TikTok', icon: '🎵' },
+  { id: 'instagram', name: 'Instagram', icon: '📸' },
+  { id: 'settings', name: 'Settings', icon: '⚙️' },
+];
+let tab = 'home';
+
+function tiles(stats, parent) {
+  const list = el('dl', undefined, parent);
+  for (const key of METRICS) {
+    const cell = el('div', undefined, list);
+    el('dt', key[0].toUpperCase() + key.slice(1), cell);
+    el('dd', fmt(stats[key]), cell);
+  }
+}
+
+function panel(color, title, parent) {
+  const box = el('section', undefined, parent);
+  if (color) box.style.setProperty('--accent', color);
+  if (title) el('h2', title, box);
+  return box;
+}
+
+function actionButton({ id, name }, parent) {
+  const button = el('button', id === 'youtube' ? 'Refresh' : 'Enter numbers', parent);
+  button.className = 'primary';
+  button.onclick = () => id === 'youtube' ? refreshYouTube() : openEntry(id, name);
+}
+
+function homeView(view) {
+  const totals = {};
+  for (const key of METRICS) {
+    const known = PLATFORMS.map((p) => data[p.id]?.[key]).filter((n) => n != null);
+    totals[key] = known.length ? known.reduce((a, b) => a + b, 0) : null;
+  }
+  const hero = panel(null, 'All platforms', view);
+  hero.className = 'hero';
+  tiles(totals, hero);
+  for (const p of PLATFORMS) {
+    const box = panel(p.color, p.name, view);
+    box.id = p.id;
+    tiles(data[p.id] || {}, box);
+    const open = el('button', 'Details ›', box);
+    open.onclick = () => show(p.id);
+  }
+}
+
+function platformView(platform, view) {
+  const stats = data[platform.id] || {};
+  const box = panel(platform.color, stats.title || platform.name, view);
+  box.id = platform.id;
+  tiles(stats, box);
+  if (stats.videos) el('p', `Totals of your latest ${stats.videos.length} videos`, box);
+  el('p', stats.updated ? `Updated ${new Date(stats.updated).toLocaleString()}` : 'No numbers yet.', box);
+  actionButton(platform, box);
+  if (!stats.videos?.length) return;
+  const most = Math.max(1, ...stats.videos.map((v) => v.views));
+  const list = panel(platform.color, 'Latest videos', view);
+  for (const v of stats.videos) {
+    const row = el('article', undefined, list);
+    el('strong', v.title, row);
+    const bar = el('progress', undefined, row);
+    bar.max = most;
+    bar.value = v.views;
+    el('small', `${fmt(v.views)} views · ${fmt(v.likes)} likes · ${fmt(v.comments)} comments`, row);
+  }
+}
+
 function render() {
-  $('cards').replaceChildren(...PLATFORMS.map(({ id, name, color }) => {
-    const stats = data[id] || {};
-    const card = el('section');
-    card.id = id;
-    card.style.setProperty('--accent', color);
-    el('h2', stats.title ? `${name} · ${stats.title}` : name, card);
-    const list = el('dl', undefined, card);
-    for (const key of ['views', 'likes', 'comments']) {
-      const cell = el('div', undefined, list);
-      el('dt', key[0].toUpperCase() + key.slice(1), cell);
-      el('dd', fmt(stats[key]), cell);
-    }
-    if (stats.videos) {
-      el('small', `Totals of your latest ${stats.videos.length} videos`, card);
-      const ul = el('ul', undefined, card);
-      for (const v of stats.videos) el('li', `${v.title}: ${fmt(v.views)} views, ${fmt(v.likes)} likes, ${fmt(v.comments)} comments`, ul);
-    }
-    if (stats.updated) el('small', `Updated ${new Date(stats.updated).toLocaleString()} `, el('p', undefined, card));
-    const button = el('button', id === 'youtube' ? 'Refresh' : 'Enter numbers', card);
-    button.onclick = () => id === 'youtube' ? refreshYouTube() : openEntry(id, name);
-    return card;
+  const current = TABS.find((t) => t.id === tab);
+  $('heading').textContent = tab === 'home' ? 'Social Stats' : current.name;
+  $('settings').hidden = tab !== 'settings';
+  const view = $('view');
+  view.replaceChildren();
+  view.className = tab;
+  if (tab === 'home') homeView(view);
+  const platform = PLATFORMS.find((p) => p.id === tab);
+  if (platform) platformView(platform, view);
+  $('tabs').replaceChildren(...TABS.map((t) => {
+    const button = el('button');
+    el('span', t.icon, button).setAttribute('aria-hidden', 'true');
+    el('small', t.name, button);
+    if (t.id === tab) button.setAttribute('aria-current', 'page');
+    button.onclick = () => show(t.id);
+    return button;
   }));
+}
+
+function show(next) {
+  tab = next;
+  if (tab === 'settings') {
+    $('channel').value = config.channel || '';
+    $('apiKey').value = config.apiKey || '';
+  }
+  $('status').textContent = '';
+  render();
+  scrollTo(0, 0);
 }
 
 async function api(path, params) {
@@ -51,7 +128,7 @@ async function api(path, params) {
 }
 
 async function refreshYouTube() {
-  if (!config.apiKey || !config.channel) return openSettings();
+  if (!config.apiKey || !config.channel) return show('settings');
   $('status').textContent = 'Loading YouTube…';
   try {
     const who = /^UC[\w-]{22}$/.test(config.channel) ? { id: config.channel } : { forHandle: config.channel };
@@ -76,18 +153,13 @@ async function refreshYouTube() {
   }
 }
 
-function openSettings() {
-  $('channel').value = config.channel || '';
-  $('apiKey').value = config.apiKey || '';
-  $('settings').returnValue = '';
-  $('settings').showModal();
-}
-$('settingsBtn').onclick = openSettings;
-$('settings').onclose = () => {
-  if ($('settings').returnValue !== 'save') return;
+$('settings').onsubmit = (event) => {
+  event.preventDefault();
   config = { channel: $('channel').value.trim(), apiKey: $('apiKey').value.trim() };
   save('config', config);
-  if (config.channel && config.apiKey) refreshYouTube();
+  if (!config.channel || !config.apiKey) { $('status').textContent = 'Saved.'; return; }
+  show('youtube');
+  refreshYouTube();
 };
 
 let editing;
