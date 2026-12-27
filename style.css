@@ -21,7 +21,8 @@ progress::-webkit-progress-value{background:var(--accent)}
 progress::-moz-progress-bar{background:var(--accent)}
 #status{text-align:center;color:var(--dim)}
 button,input{font:inherit;min-height:52px;border-radius:14px;border:1px solid #8884;padding:0 18px;background:var(--card);color:var(--fg);cursor:pointer}
-input{width:100%;margin-top:6px;cursor:text}
+input,textarea{width:100%;margin-top:6px;cursor:text}
+textarea{font:14px monospace;border-radius:14px;border:1px solid #8884;background:var(--bg);color:var(--fg);padding:12px}
 label{display:block;margin-bottom:14px}
 .primary{background:var(--brand);color:#fff;border:0;font-weight:600}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid #8883}

@@ -72,7 +72,8 @@ function platformView(platform, view) {
   const box = panel(platform.color, stats.title || platform.name, view);
   box.id = platform.id;
   tiles(stats, box);
-  if (stats.videos) el('p', `Totals of your latest ${stats.videos.length} videos`, box);
+  if (stats.followers != null) el('p', `Followers: ${fmt(stats.followers)}`, box);
+  if (stats.videos) el('p', `Totals of ${stats.videos.length} videos`, box);
   el('p', stats.updated ? `Updated ${new Date(stats.updated).toLocaleString()}` : 'No numbers yet.', box);
   actionButton(platform, box);
   if (!stats.videos?.length) return;
@@ -92,6 +93,7 @@ function render() {
   const current = TABS.find((t) => t.id === tab);
   $('heading').textContent = tab === 'home' ? 'Social Stats' : current.name;
   $('settings').hidden = tab !== 'settings';
+  $('importBox').hidden = tab !== 'settings';
   const view = $('view');
   view.replaceChildren();
   view.className = tab;
@@ -160,6 +162,32 @@ $('settings').onsubmit = (event) => {
   if (!config.channel || !config.apiKey) { $('status').textContent = 'Saved.'; return; }
   show('youtube');
   refreshYouTube();
+};
+
+// Import code: {"tiktok":{"followers":2,"videos":[["title",views,likes,comments]]}}
+const count = (n) => Number.isFinite(n) && n >= 0 ? n : 0;
+$('importBtn').onclick = () => {
+  try {
+    const input = JSON.parse($('importText').value.trim());
+    const found = PLATFORMS.filter((p) => Array.isArray(input?.[p.id]?.videos));
+    if (!found.length) throw new Error();
+    const next = { ...data };
+    for (const { id } of found) {
+      const source = input[id];
+      const videos = source.videos.map(([title, views, likes, comments]) =>
+        ({ title: String(title), views: count(views), likes: count(likes), comments: count(comments) }));
+      const sum = (key) => videos.reduce((total, v) => total + v[key], 0);
+      next[id] = { videos, views: sum('views'), likes: sum('likes'), comments: sum('comments'), followers: count(source.followers), updated: Date.now() };
+      if (source.title) next[id].title = String(source.title);
+    }
+    data = next;
+    save('stats', data);
+    $('importText').value = '';
+    show('home');
+    $('status').textContent = 'Imported.';
+  } catch {
+    $('status').textContent = 'That code did not work. Copy the whole block and try again.';
+  }
 };
 
 let editing;

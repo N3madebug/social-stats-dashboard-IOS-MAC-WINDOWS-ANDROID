@@ -9,8 +9,8 @@ Views, likes and comments for YouTube, TikTok and Instagram in one installable w
 | Platform | How numbers get in |
 |---|---|
 | YouTube | Live: totals for your 10 latest videos, using your own API key |
-| TikTok | Typed in by you |
-| Instagram | Typed in by you |
+| TikTok | Typed in or imported by you |
+| Instagram | Typed in or imported by you |
 
 ## Publish it (GitHub Pages)
 In the repo: **Settings → Pages → Deploy from a branch → `main` / `(root)` → Save**.
