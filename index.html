@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Social Stats</title>
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Social Stats">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Social Stats</h1><button id="settingsBtn">Settings</button></header>
+<main id="cards"></main>
+<p id="status" role="status"></p>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>YouTube</h2>
+    <label>Channel handle or ID<input id="channel" placeholder="@yourchannel" autocapitalize="off" autocorrect="off"></label>
+    <label>API key<input id="apiKey" type="password" autocomplete="off"></label>
+    <small>Your key stays in this browser and is sent only to Google. See the README to get one.</small>
+    <menu><button value="cancel">Cancel</button><button value="save" class="primary">Save</button></menu>
+  </form>
+</dialog>
+
+<dialog id="entry">
+  <form method="dialog">
+    <h2 id="entryTitle"></h2>
+    <label>Views<input id="views" type="number" min="0" inputmode="numeric" required></label>
+    <label>Likes<input id="likes" type="number" min="0" inputmode="numeric" required></label>
+    <label>Comments<input id="comments" type="number" min="0" inputmode="numeric" required></label>
+    <menu><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Save</button></menu>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
