@@ -1,5 +1,9 @@
 # Social Stats
 
+## [▶️ Open the app](https://n3madebug.github.io/social-stats-dashboard-IOS-MAC-WINDOWS-ANDROID/)
+
+On iPhone or iPad, open it in Safari, then tap **Share → Add to Home Screen**.
+
 Views, likes and comments for YouTube, TikTok and Instagram in one installable web app.
 
 | Platform | How numbers get in |
